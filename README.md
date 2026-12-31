@@ -1,6 +1,6 @@
 # 牛闪闪待办 · 桌面待办事项 + 紧急面板
 
-> 牛闪闪办公 · 职场王者 出品的 Windows 桌面待办软件（v2.2.2）
+> 牛闪闪办公 · 职场王者 出品的 Windows 桌面待办软件（v2.2.3）
 > 界面仿 Microsoft To Do，单文件 HTML 内核 + 轻量 exe 外壳，数据全部保存在本机。
 
 ## 功能特性
@@ -61,7 +61,7 @@ app.py               exe 外壳：托盘、单实例锁、Edge App 模式启动�
 pin-note.ps1         把窗口置顶的 PowerShell 脚本
 TodoApp.spec         PyInstaller 打包配置
 build_assets/        图标资源（app.ico / logo256.png / tray.png）与图标生成脚本
-TodoApp.exe          打包产物（在 GitHub Releases 下载）
+niushanshan-todo.exe   打包产物（在 GitHub Releases 下载）
 ```
 
 ## 运行
@@ -71,8 +71,8 @@ TodoApp.exe          打包产物（在 GitHub Releases 下载）
 
 | 文件 | 适用电脑 |
 |---|---|
-| `TodoApp.exe` | 绝大多数电脑（Windows 10/11 **64 位 x64**） |
-| `TodoApp-arm64.exe` | ARM 芯片的 Windows 电脑（骁龙本、Parallels 等 ARM64 设备） |
+| `niushanshan-todo.exe` | 绝大多数电脑（Windows 10/11 **64 位 x64**） |
+| `niushanshan-todo-arm64.exe` | ARM 芯片的 Windows 电脑（骁龙本、Parallels 等 ARM64 设备） |
 
 > 若双击后提示「此应用无法在你的电脑上运行」，说明下载的 exe 与电脑 CPU 架构不匹配，换另一个版本即可。
 
@@ -92,7 +92,7 @@ wscript 启动桌面便签.vbs
 ### 方式三：重新打包 exe
 ```bat
 pip install pyinstaller pystray pillow
-pyinstaller --noconfirm --clean TodoApp.spec
+pyinstaller --noconfirm --clean TodoApp.spec  # 产物在 dist/niushanshan-todo.exe
 ```
 
 ## 首次使用
@@ -106,6 +106,6 @@ pyinstaller --noconfirm --clean TodoApp.spec
 官方网站：www.aiofficezl.com
 
 ## 打包说明
-- 默认产物 `TodoApp.exe` 使用 **64 位 x64 Python** 构建，可运行在绝大多数 Windows 10/11 电脑
-- ARM 芯片电脑使用 `TodoApp-arm64.exe`（ARM64 Python 构建）
+- 默认产物 `niushanshan-todo.exe` 使用 **64 位 x64 Python** 构建，可运行在绝大多数 Windows 10/11 电脑
+- ARM 芯片电脑使用 `niushanshan-todo-arm64.exe`（ARM64 Python 构建）
 - 源码运行不依赖 Python，打包时才需要 PyInstaller

@@ -25,7 +25,7 @@ from ctypes import wintypes
 APP_NAME = "牛闪闪办公 · 职场王者"
 APP_SHORT = "牛闪闪待办"
 APP_TITLE = "待办事项"
-VERSION = "2.2.2"
+VERSION = "2.2.3"
 COPYRIGHT_LINE = "版权所有 © 2027 牛闪闪办公 职场王者 所有"
 NON_COMMERCIAL = "用途声明：本软件仅供个人非商业使用；未经著作权人书面授权，不得用于任何商业用途、可随意复制传播。"
 WEBSITE = "https://www.aiofficezl.com"

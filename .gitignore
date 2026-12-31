@@ -11,6 +11,8 @@ build_assets/app-备份-*.py
 
 # 打包产物（放到 GitHub Releases 发布，不进代码历史）
 TodoApp*.exe
+niushanshan-todo*.exe
 
 # 手动打包的压缩包
 TodoApp*.zip
+niushanshan-todo*.zip
