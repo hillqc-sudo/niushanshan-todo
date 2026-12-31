@@ -591,12 +591,22 @@ body.mini-mode .app { display: none; }
 .mini-empty { color: var(--fg-tertiary); font-size: 0.9em; padding: 2.2rem 0.4rem; text-align: center; line-height: 1.8; }
 .mini-add {
   display: flex; align-items: center; gap: 0.4rem;
-  margin: 0 0.85rem; padding: 0.7rem 0.15rem 0.9rem;
+  margin: 0 0.85rem; padding: 0.7rem 0.15rem 0.55rem;
   border-top: 1px solid var(--mini-line);
 }
 .mini-add-btn { width: 1.6rem; height: 1.6rem; display: grid; place-items: center; color: var(--mini-add); flex: none; }
 .mini-add input { flex: 1; min-width: 0; border: none; outline: none; background: transparent; font-size: 1.02em; color: var(--fg-primary); }
 .mini-add input::placeholder { color: var(--mini-add); opacity: .92; font-weight: 500; }
+.mini-clock {
+  display: flex; align-items: baseline; justify-content: center; gap: 0.4rem;
+  margin: 0 0.85rem; padding: 0.42rem 1.5rem 0.6rem;
+  border-top: 1px solid var(--mini-line);
+  font-size: 0.78em; color: var(--fg-secondary);
+  font-variant-numeric: tabular-nums; letter-spacing: .01em;
+  white-space: nowrap; overflow: hidden;
+}
+.mini-clock .mc-week { color: var(--mini-add); font-weight: 600; }
+.mini-clock .mc-time { color: var(--fg-primary); font-weight: 600; font-size: 1.06em; letter-spacing: .04em; }
 .mini-grip {
   position: absolute; right: 6px; bottom: 6px; width: 15px; height: 15px;
   pointer-events: none; opacity: .75; color: var(--mini-grip);
@@ -880,6 +890,11 @@ body.ai-mode .app, body.ai-mode .mini-widget { display: none; }
   <div class="mini-add">
     <button class="mini-add-btn" data-action="mini-expand" title="新增任务"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
     <input id="miniInput" type="text" placeholder="添加事项" autocomplete="off">
+  </div>
+  <div class="mini-clock" id="miniClock" title="计算机当前日期与时间">
+    <span class="mc-date" id="miniClockDate"></span>
+    <span class="mc-week" id="miniClockWeek"></span>
+    <span class="mc-time" id="miniClockTime"></span>
   </div>
   <span class="mini-grip" aria-hidden="true"></span>
 </div>
@@ -1729,6 +1744,15 @@ body.ai-mode .app, body.ai-mode .mini-widget { display: none; }
     if (t.startAt) parts.push("开始 " + formatRemind(t.startAt));
     if (t.endAt) parts.push("结束 " + formatRemind(t.endAt));
     return parts.join(" · ");
+  }
+  function tickMiniClock() {
+    var d = new Date();
+    var week = ["日", "一", "二", "三", "四", "五", "六"][d.getDay()];
+    function p2(n) { return n < 10 ? "0" + n : "" + n; }
+    var $date = $("miniClockDate"), $week = $("miniClockWeek"), $time = $("miniClockTime");
+    if ($date) $date.textContent = d.getFullYear() + "年" + (d.getMonth() + 1) + "月" + d.getDate() + "日";
+    if ($week) $week.textContent = "星期" + week;
+    if ($time) $time.textContent = p2(d.getHours()) + ":" + p2(d.getMinutes()) + ":" + p2(d.getSeconds());
   }
   function renderMini() {
     if (!isMini) return;
@@ -4028,6 +4052,8 @@ body.ai-mode .app, body.ai-mode .mini-widget { display: none; }
   });
   setTimeout(checkReminders, 1200);
   setInterval(checkReminders, 10000);
+  tickMiniClock();
+  setInterval(tickMiniClock, 1000);
   setTimeout(maybeShowAiSetupTip, 650);
   if (!isMini && !isAi && /[?&]settings=1/.test(location.search)) openSettings();
   window.addEventListener("storage", function (e) {
