@@ -1690,8 +1690,6 @@ body.ai-mode .app, body.ai-mode .mini-widget { display: none; }
       '<div class="detail-field"><input class="detail-title-input" id="detailTitle" type="text" value="' + esc(t.title) + '" placeholder="任务标题"></div>' +
       '<div class="detail-field"><label class="detail-label" for="detailNotes">备注</label>' +
       '<textarea class="detail-notes" id="detailNotes" placeholder="添加补充说明…">' + esc(t.notes || "") + "</textarea></div>" +
-      '<div class="detail-field"><label class="detail-label" for="detailDate">截止日期</label>' +
-      '<input class="detail-date" id="detailDate" type="date" value="' + esc(t.dueDate || "") + '"></div>' +
       '<div class="detail-field"><label class="detail-label">开始日期与时间</label>' +
       '<button class="dt-display' + (t.startAt ? "" : " placeholder") + '" data-action="detail-start-pick" data-field="startAt">' +
       ico("sun", 14) + "<span>" + (t.startAt ? esc(formatRemind(t.startAt)) : "点击选择开始日期与时间") + "</span></button>" +
@@ -3972,9 +3970,6 @@ body.ai-mode .app, body.ai-mode .mini-widget { display: none; }
         e.target.value = state.settings.miniTitle;
         save(); renderMini();
       }
-    } else if (e.target.id === "detailDate") {
-      var t = findTask(state.selectedTaskId);
-      if (t) { t.dueDate = e.target.value; save(); renderAll(); }
     } else if (e.target.id === "dtHour" || e.target.id === "dtMin") {
       if (!picker.open) return;
       var hh = $("dtHour") ? $("dtHour").value : picker.value.slice(11, 13);
