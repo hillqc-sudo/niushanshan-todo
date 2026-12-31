@@ -2,7 +2,7 @@
 牛闪闪办公 · 职场王者 —— 牛闪闪待办（桌面待办事项 + 紧急面板）
 打包入口：PyInstaller 生成独立 exe。
 外壳职责：
-  1. 系统托盘（右键面板）：新建便签 / 已完成记录 / 演示模式，隐藏全部 / 开机自启 / 退出 / 版本与检查更新
+  1. 系统托盘（右键面板）：新建便签 / 已完成记录 / 演示模式，隐藏全部 / 开机自启 / 退出 / 访问官网 / 版权说明 / 检查更新
   2. 单实例锁（只允许开一个）
   3. 以 Edge App 模式启动界面本体 todo-app.html
   4. 本机 IPC（127.0.0.1 随机端口）：托盘指令 → 页面（轮询 /poll 取指令）
@@ -25,7 +25,7 @@ from ctypes import wintypes
 APP_NAME = "牛闪闪办公 · 职场王者"
 APP_SHORT = "牛闪闪待办"
 APP_TITLE = "待办事项"
-VERSION = "2.2.3"
+VERSION = "2.2.4"
 COPYRIGHT_LINE = "版权所有 © 2027 牛闪闪办公 职场王者 所有"
 NON_COMMERCIAL = "用途声明：本软件仅供个人非商业使用；未经著作权人书面授权，不得用于任何商业用途、可随意复制传播。"
 WEBSITE = "https://www.aiofficezl.com"
@@ -810,7 +810,6 @@ class Tray:
             pystray.Menu.SEPARATOR,
             pystray.MenuItem("访问官网 " + WEBSITE_TEXT, lambda: open_website()),
             pystray.MenuItem("版权说明", lambda: show_copyright()),
-            pystray.MenuItem(lambda item: APP_SHORT + " v" + VERSION, None, enabled=False),
             pystray.MenuItem("检查更新", lambda: a["update"]()),
         )
 
