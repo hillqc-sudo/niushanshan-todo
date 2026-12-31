@@ -1,6 +1,6 @@
 # 牛闪闪待办 · 桌面待办事项 + 紧急面板
 
-> 牛闪闪办公 · 职场王者 出品的 Windows 桌面待办软件（v2.2.8）
+> 牛闪闪办公 · 职场王者 出品的 Windows 桌面待办软件（v2.2.9）
 
 牛闪闪待办是一款 **Windows 桌面待办软件**，界面仿 Microsoft To Do，单文件 HTML 内核 + 轻量 exe 外壳，数据全部保存在本机。它把「随手记」和「看得清」放进同一个窗口：桌面常驻一张紧急便签，任务用开始 / 结束日期与提醒来管理，接入 AI 后可以直接用对话管理待办、一键生成甘特图。
 
@@ -98,7 +98,7 @@ start todo-app.html
 wscript 启动桌面便签.vbs
 ```
 
-数据保存在 `%LOCALAPPDATA%\WorkBuddyTodoApp`，升级版本不会丢数据。
+数据保存在 `%LOCALAPPDATA%\NiushanshanTodoApp`，升级版本不会丢数据；首次启动时若检测到旧版目录 `%LOCALAPPDATA%\WorkBuddyTodoApp`，会自动迁移过来（含待办、设置、AI 配置）。
 
 ### 方式三：重新打包 exe
 ```bat

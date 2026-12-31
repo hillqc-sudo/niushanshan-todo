@@ -6,13 +6,14 @@
   2. 单实例锁（只允许开一个）
   3. 以 Edge App 模式启动界面本体 todo-app.html
   4. 本机 IPC（127.0.0.1 随机端口）：托盘指令 → 页面（轮询 /poll 取指令）
-数据沿用 %LOCALAPPDATA%\\WorkBuddyTodoApp，与旧版 VBS 启动器完全兼容。
+数据保存在 %LOCALAPPDATA%\\NiushanshanTodoApp（首次启动时若存在旧目录 WorkBuddyTodoApp 会自动迁移）。
 """
 import ctypes
 import http.server
 import json
 import os
 import re
+import shutil
 import subprocess
 import sys
 import threading
@@ -25,7 +26,7 @@ from ctypes import wintypes
 APP_NAME = "牛闪闪办公 · 职场王者"
 APP_SHORT = "牛闪闪待办"
 APP_TITLE = "待办事项"
-VERSION = "2.2.8"
+VERSION = "2.2.9"
 COPYRIGHT_LINE = "版权所有 © 2027 牛闪闪办公 职场王者 所有"
 NON_COMMERCIAL = "用途声明：本软件仅供个人非商业使用；未经著作权人书面授权，不得用于任何商业用途、可随意复制传播。"
 WEBSITE = "https://www.aiofficezl.com"
@@ -45,7 +46,8 @@ ICO_PATH = os.path.join(RES_DIR, "app.ico")
 TRAY_PATH = os.path.join(RES_DIR, "tray.png")
 PS_PATH = os.path.join(RES_DIR, "pin-note.ps1")
 
-DATA_DIR = os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "WorkBuddyTodoApp")
+DATA_DIR = os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "NiushanshanTodoApp")
+LEGACY_DATA_DIR = os.path.join(os.environ.get("LOCALAPPDATA", os.path.expanduser("~")), "WorkBuddyTodoApp")
 LOG_PATH = os.path.join(DATA_DIR, "_shell.log")
 OPACITY_PATH = os.path.join(DATA_DIR, "_opacity.txt")
 WINDOW_TITLES = ("待办事项", "紧急待办", "提问 AI")
@@ -60,9 +62,28 @@ def log(msg):
     except Exception:
         pass
     try:
-        os.makedirs(DATA_DIR, exist_ok=True)
         with open(LOG_PATH, "a", encoding="utf-8") as f:
             f.write(time.strftime("%H:%M:%S ") + line + "\n")
+    except Exception:
+        pass
+
+
+def migrate_legacy_data_dir():
+    """旧版数据目录 WorkBuddyTodoApp 存在且新目录不存在时，自动迁移到 NiushanshanTodoApp。"""
+    try:
+        if os.path.exists(DATA_DIR) or not os.path.isdir(LEGACY_DATA_DIR):
+            return
+        try:
+            os.rename(LEGACY_DATA_DIR, DATA_DIR)
+            log("data dir migrated: %s -> %s" % (LEGACY_DATA_DIR, DATA_DIR))
+            return
+        except Exception:
+            pass
+        try:
+            shutil.copytree(LEGACY_DATA_DIR, DATA_DIR)
+            log("data dir copied: %s -> %s" % (LEGACY_DATA_DIR, DATA_DIR))
+        except Exception:
+            pass
     except Exception:
         pass
 
@@ -831,14 +852,15 @@ class Tray:
 
 # ---------------------------------------------------------------- 主程序
 def main():
-    log("=== start === version=%s frozen=%s res=%s" % (VERSION, getattr(sys, "frozen", False), RES_DIR))
     if not acquire_single_instance():
         log("already running, exit")
         wake_window()
         msgbox("「%s」已在运行，无需重复打开。" % APP_NAME, APP_NAME)
         return 0
 
+    migrate_legacy_data_dir()
     os.makedirs(DATA_DIR, exist_ok=True)
+    log("=== start === version=%s frozen=%s res=%s" % (VERSION, getattr(sys, "frozen", False), RES_DIR))
     saved_op = load_opacity_setting()
     if saved_op is not None:
         STATE["opacity"] = saved_op
