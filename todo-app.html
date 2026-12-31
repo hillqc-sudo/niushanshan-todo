@@ -1065,8 +1065,8 @@ body.ai-mode .app, body.ai-mode .mini-widget { display: none; }
   var KEY_AI_CONFIG = "mytodo_ai_config_v1";
   var KEY_AI_CHAT = "mytodo_ai_chat_v1";
   var DEFAULT_AI_CONFIG = {
-    baseUrl: "https://api.deepseek.com/v1", apiKey: "", model: "deepseek-chat",
-    favoriteModels: ["deepseek-chat"], allModels: ["deepseek-chat"]
+    baseUrl: "https://api.deepseek.com/v1", apiKey: "", model: "",
+    favoriteModels: [], allModels: []
   };
   var ACCENTS = ["#0078d4", "#5b5fc7", "#8764b8", "#107c10", "#ca5010", "#d13438", "#038387"];
   var FONTS = [
@@ -2047,15 +2047,13 @@ body.ai-mode .app, body.ai-mode .mini-widget { display: none; }
       all = uniqModels(rawCfg.models);
       fav = [];
     }
-    if (!all.length) all = [DEFAULT_AI_CONFIG.model];
+    if (!all.length) all = [];
     if (cur && all.indexOf(cur) === -1) all.push(cur);
-    if (!fav.length) fav = [cur || all[0]];
     if (cur && fav.indexOf(cur) === -1) fav.unshift(cur);
     fav = fav.filter(function (m) { return all.indexOf(m) !== -1; });
-    if (!fav.length) fav = [all[0]];
     cfg.allModels = all;
     cfg.favoriteModels = fav;
-    cfg.model = (cur && all.indexOf(cur) !== -1) ? cur : all[0];
+    cfg.model = (cur && all.indexOf(cur) !== -1) ? cur : "";
     return cfg;
   }
   function aiAllModels() { return normalizeAiConfig(state.aiConfig).allModels; }
@@ -2066,7 +2064,7 @@ body.ai-mode .app, body.ai-mode .mini-widget { display: none; }
   }
   function renderAiModelPicker() {
     var curEl = $("aiModelCurrent");
-    if (curEl) curEl.textContent = state.aiConfig.model || "";
+    if (curEl) curEl.textContent = state.aiConfig.model || "未选择模型";
     var dd = $("aiModelDropdown");
     if (!dd) return;
     dd.hidden = !aiModelDropdownOpen;
@@ -2080,7 +2078,9 @@ body.ai-mode .app, body.ai-mode .mini-widget { display: none; }
     var box = $("aiModelList");
     if (!box) return;
     if (!list.length) {
-      box.innerHTML = '<div class="ai-model-empty">常用列表为空<br><button class="ai-btn" data-action="ai-model-scope" data-val="all">去全部模型挑选</button></div>';
+      box.innerHTML = aiModelScope === "fav"
+        ? '<div class="ai-model-empty">常用列表为空<br><button class="ai-btn" data-action="ai-model-scope" data-val="all">去全部模型挑选</button></div>'
+        : '<div class="ai-model-empty">模型池为空<br><span style="font-size:.9em;opacity:.75">请到设置中点「获取模型列表」或在「常用模型」中填写 Model ID</span></div>';
       return;
     }
     box.innerHTML = list.map(function (m) {
@@ -2125,11 +2125,9 @@ body.ai-mode .app, body.ai-mode .mini-widget { display: none; }
     if (cur.model && all.indexOf(cur.model) === -1) all.push(cur.model);
     if (cur.model && fav.indexOf(cur.model) === -1) fav.unshift(cur.model);
     fav = fav.filter(function (m) { return all.indexOf(m) !== -1; });
-    if (!all.length) all = [DEFAULT_AI_CONFIG.model];
-    if (!fav.length) fav = [cur.model && all.indexOf(cur.model) !== -1 ? cur.model : all[0]];
     state.aiConfig.allModels = all;
     state.aiConfig.favoriteModels = fav;
-    state.aiConfig.model = (cur.model && all.indexOf(cur.model) !== -1) ? cur.model : all[0];
+    state.aiConfig.model = (cur.model && all.indexOf(cur.model) !== -1) ? cur.model : "";
     saveAiConfig();
     syncModelControls();
     if (!silent) toast("模型名已规范化", 4000);
@@ -2451,7 +2449,7 @@ body.ai-mode .app, body.ai-mode .mini-widget { display: none; }
     }
     applyModelNormalization(true);
     if (!state.aiConfig.model.trim()) {
-      pushAiMessage(sess, { role: "error", content: "尚未填写模型名称：请点右上角齿轮图标，在「模型名称」中填写 API Model ID（如 deepseek-ai/DeepSeek-V4.1-Flash）。" });
+      pushAiMessage(sess, { role: "error", content: "尚未选择模型：请点右上角齿轮图标，在「AI 模型接口设置」中填写 API Key 并点「获取模型列表」，再在顶部模型下拉框选择；也可直接在「常用模型」中填写 API Model ID（如 deepseek-ai/DeepSeek-V4.1-Flash）。" });
       renderAiMsgs(true); renderAiHistory(); return;
     }
     var placeholder = { role: "assistant", content: "", reasoning: "", thinking: true };
@@ -2475,7 +2473,7 @@ body.ai-mode .app, body.ai-mode .mini-widget { display: none; }
   function testAiConnection() {
     if (!state.aiConfig.apiKey.trim()) { toast("请先填写 API Key"); return; }
     applyModelNormalization(false);
-    if (!state.aiConfig.model.trim()) { toast("请先填写模型名称（API Model ID）"); return; }
+    if (!state.aiConfig.model.trim()) { toast("请先选择模型（获取模型列表后从下拉框选择，或在「常用模型」中填写）", 4500); return; }
     toast("正在测试连接…");
     fetch(aiEndpoint(), {
       method: "POST",
@@ -3727,7 +3725,7 @@ body.ai-mode .app, body.ai-mode .mini-widget { display: none; }
         if (poolModel && aiAllModels().indexOf(poolModel) !== -1) {
           var poolFav = aiFavorites();
           var poolPos = poolFav.indexOf(poolModel);
-          if (poolPos === -1) { poolFav.push(poolModel); toast("已加入常用模型：" + poolModel); }
+          if (poolPos === -1) { poolFav.push(poolModel); toast("已加入常用模型：" + poolModel); if (!String(state.aiConfig.model || "").trim()) state.aiConfig.model = poolModel; }
           else { poolFav.splice(poolPos, 1); toast("已从常用模型移除：" + poolModel); }
           state.aiConfig.favoriteModels = poolFav;
           saveAiConfig();
@@ -3988,6 +3986,7 @@ body.ai-mode .app, body.ai-mode .mini-widget { display: none; }
       fav.forEach(function (m) { if (all.indexOf(m) === -1) all.push(m); });
       state.aiConfig.favoriteModels = fav;
       state.aiConfig.allModels = all;
+      if (!String(state.aiConfig.model || "").trim() && fav.length) state.aiConfig.model = fav[0];
       saveAiConfig();
       renderAiModelPicker();
       renderAiPoolList();
